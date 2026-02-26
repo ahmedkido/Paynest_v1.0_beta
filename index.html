@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PayNest - Premium Subscription Manager</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (via CDN for easy setup) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            950: '#0c1110',
+                            50: '#f5f7f6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS for Animations -->
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0c1110;
+            color: #f5f7f6;
+            overflow-x: hidden;
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Delays */
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Mockup Bar Growth Animation */
+        .bar-grow {
+            height: 0;
+            transition: height 1.5s ease-out;
+        }
+
+        /* Smooth RTL Transitions */
+        * {
+            transition: text-align 0.3s ease, flex-direction 0.3s ease;
+        }
+
+        /* Floating 3D Neon Elements for Hero Section */
+        .floating-symbols-container {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+            perspective: 1000px;
+        }
+        .neon-symbol {
+            position: absolute;
+            color: #2ed08a; /* Neon green */
+            filter: drop-shadow(0 0 12px rgba(46, 208, 138, 0.8));
+            opacity: 0;
+            bottom: -20%;
+            animation: float-3d linear infinite;
+            transform-style: preserve-3d;
+        }
+        @keyframes float-3d {
+            0% {
+                transform: translateY(0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(0.8);
+                opacity: 0;
+            }
+            10% { opacity: 0.35; } /* Fade in and stay transparent */
+            80% { opacity: 0.35; }
+            100% {
+                transform: translateY(-130vh) rotateX(360deg) rotateY(720deg) rotateZ(180deg) scale(1.5);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Abstract Glowing Backgrounds -->
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-[#0ea865]/15 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-[#2ed08a]/10 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 border-b border-transparent bg-transparent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 md:h-16">
+                <div class="flex items-center gap-2 md:gap-3">
+                    <img src="iconprofile.png" alt="PayNest Logo" class="w-8 h-8 md:w-9 md:h-9 rounded-lg shadow-lg shadow-[#0ea865]/20 object-cover bg-gradient-to-br from-[#0ea865] to-[#2ed08a] p-0.5" onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='flex';" />
+                    <div id="fallback-logo" class="hidden w-8 h-8 md:w-9 md:h-9 rounded-lg bg-gradient-to-br from-[#0ea865] to-[#2ed08a] items-center justify-center shadow-lg shadow-[#0ea865]/20">
+                        <span class="font-bold text-sm md:text-base text-white tracking-tighter">P</span>
+                    </div>
+                    <span class="font-black text-lg md:text-xl tracking-tight">PayNest</span>
+                </div>
+                
+                <div class="hidden md:flex items-center gap-6 text-xs md:text-sm font-semibold text-slate-300">
+                    <a href="#features" class="hover:text-[#0ea865] transition-colors" data-i18n="nav_features">Features</a>
+                    <a href="#how-it-works" class="hover:text-[#0ea865] transition-colors" data-i18n="nav_how">How it Works</a>
+                    <a href="#about" class="hover:text-[#0ea865] transition-colors" data-i18n="nav_about">About</a>
+                </div>
+
+                <div class="flex items-center gap-2 md:gap-3">
+                    <button onclick="toggleLanguage()" class="flex items-center justify-center p-1.5 md:p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-colors" title="Toggle Language">
+                        <i data-lucide="languages" class="w-4 h-4 md:w-5 md:h-5 text-slate-200"></i>
+                    </button>
+                    <a href="https://paynest-6209d.web.app" class="hidden md:flex items-center justify-center gap-1.5 px-4 md:px-5 py-2 md:py-2.5 rounded-lg bg-gradient-to-r from-[#0ea865] to-[#2ed08a] hover:shadow-lg hover:shadow-[#0ea865]/25 transition-all font-bold text-xs md:text-sm text-white" data-i18n="nav_try">
+                        Try the App
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="relative z-10">
+        <!-- Hero Section -->
+        <section class="relative pt-24 pb-12 md:pt-32 md:pb-16 lg:pt-36 lg:pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            
+            <!-- 3D Floating Neon Symbols (Only in Hero) -->
+            <div class="floating-symbols-container" aria-hidden="true">
+                <i data-lucide="dollar-sign" class="neon-symbol" style="left: 10%; width: 40px; height: 40px; animation-duration: 15s; animation-delay: -2s;"></i>
+                <i data-lucide="banknote" class="neon-symbol" style="left: 25%; width: 60px; height: 60px; animation-duration: 20s; animation-delay: -7s;"></i>
+                <i data-lucide="trending-up" class="neon-symbol" style="left: 45%; width: 35px; height: 35px; animation-duration: 12s; animation-delay: -4s;"></i>
+                <i data-lucide="wallet" class="neon-symbol" style="left: 65%; width: 50px; height: 50px; animation-duration: 18s; animation-delay: -11s;"></i>
+                <i data-lucide="coins" class="neon-symbol" style="left: 85%; width: 45px; height: 45px; animation-duration: 22s; animation-delay: -1s;"></i>
+                
+                <i data-lucide="dollar-sign" class="neon-symbol" style="left: 5%; width: 30px; height: 30px; animation-duration: 17s; animation-delay: -15s;"></i>
+                <i data-lucide="credit-card" class="neon-symbol" style="left: 35%; width: 55px; height: 55px; animation-duration: 25s; animation-delay: -8s;"></i>
+                <i data-lucide="receipt" class="neon-symbol" style="left: 55%; width: 40px; height: 40px; animation-duration: 14s; animation-delay: -18s;"></i>
+                <i data-lucide="dollar-sign" class="neon-symbol" style="left: 75%; width: 70px; height: 70px; animation-duration: 21s; animation-delay: -5s;"></i>
+                <i data-lucide="banknote" class="neon-symbol" style="left: 90%; width: 35px; height: 35px; animation-duration: 16s; animation-delay: -13s;"></i>
+
+                <i data-lucide="coins" class="neon-symbol" style="left: 15%; width: 50px; height: 50px; animation-duration: 19s; animation-delay: -10s;"></i>
+                <i data-lucide="trending-up" class="neon-symbol" style="left: 50%; width: 45px; height: 45px; animation-duration: 24s; animation-delay: -3s;"></i>
+                <i data-lucide="wallet" class="neon-symbol" style="left: 80%; width: 30px; height: 30px; animation-duration: 13s; animation-delay: -16s;"></i>
+                <i data-lucide="dollar-sign" class="neon-symbol" style="left: 30%; width: 65px; height: 65px; animation-duration: 23s; animation-delay: -12s;"></i>
+                <i data-lucide="receipt" class="neon-symbol" style="left: 70%; width: 40px; height: 40px; animation-duration: 15s; animation-delay: -9s;"></i>
+            </div>
+
+            <!-- Content Container (z-10 to stay above the floating symbols) -->
+            <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-8 md:gap-12 items-center relative z-10">
+                
+                <!-- Text Content -->
+                <div class="max-w-2xl text-center lg:text-start mx-auto lg:mx-0">
+                    <div class="reveal inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0ea865]/10 border border-[#0ea865]/20 text-[#2ed08a] text-[10px] md:text-xs font-bold tracking-wider mb-4 md:mb-6 shadow-sm">
+                        <i data-lucide="sparkles" class="w-3 h-3 md:w-3.5 md:h-3.5"></i>
+                        <span data-i18n="hero_badge">v1.0 is Live • (BETA)</span>
+                    </div>
+                    
+                    <h1 class="reveal delay-100 text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.2] mb-4 md:mb-5">
+                        <span data-i18n="hero_title_1">Master your </span><br class="hidden sm:block"/>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#2ed08a] to-[#0ea865]" data-i18n="hero_title_2">subscriptions.</span>
+                    </h1>
+                    
+                    <p class="reveal delay-200 text-xs md:text-sm text-[#7a8a84] font-medium leading-relaxed mb-6 md:mb-8 max-w-sm lg:max-w-md mx-auto lg:mx-0 px-2 lg:px-0">
+                        PayNest is the premium subscription manager that tracks, organizes, and optimizes your recurring expenses and cash flow in one beautifully designed dashboard.
+                    </p>
+                    
+                    <div class="reveal delay-300 flex flex-col sm:flex-row justify-center lg:justify-start gap-2.5 md:gap-3 px-4 sm:px-0">
+                        <a href="https://paynest-6209d.web.app" class="flex items-center justify-center gap-1.5 px-5 md:px-6 py-2.5 md:py-3 rounded-lg bg-gradient-to-r from-[#0ea865] to-[#2ed08a] text-white font-bold text-xs md:text-sm shadow-md hover:shadow-[0_4px_15px_rgba(14,168,101,0.25)] hover:-translate-y-0.5 transition-all w-full sm:w-auto">
+                            <span data-i18n="hero_btn_start">Open PayNest App</span>
+                            <i id="hero-arrow" data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#features" class="flex items-center justify-center gap-1.5 px-5 md:px-6 py-2.5 md:py-3 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-white font-bold text-xs md:text-sm transition-all w-full sm:w-auto" data-i18n="hero_btn_explore">
+                            Explore Features
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Mockup -->
+                <div class="reveal relative perspective-[1000px] mt-6 lg:mt-0 w-full flex justify-center lg:justify-end" style="perspective: 1000px;">
+                    <div id="hero-mockup-card" class="animate-float relative z-10 w-full max-w-[85%] sm:max-w-sm md:max-w-md mx-auto lg:mx-0 rounded-xl md:rounded-2xl border border-white/10 bg-[#0c1110]/60 backdrop-blur-xl shadow-2xl p-4 md:p-6 transform rotate-y-[15deg] rtl:-rotate-y-[15deg] transition-transform duration-700">
+                        
+                        <!-- Mockup Header -->
+                        <div class="flex justify-between items-center mb-4 md:mb-5">
+                            <div>
+                                <p class="text-[#7a8a84] text-[10px] md:text-xs font-bold uppercase tracking-wide mb-1">Total Monthly Spend</p>
+                                <h3 class="text-2xl md:text-3xl font-black tracking-tight text-white leading-none">$142.99</h3>
+                            </div>
+                            <div class="px-2 md:px-2.5 py-1 rounded-md bg-[#0ea865]/10 border border-[#0ea865]/20 text-[#0ea865] text-[9px] md:text-[10px] font-bold tracking-wide">
+                                USD
+                            </div>
+                        </div>
+
+                        <!-- Budget Bar -->
+                        <div class="mb-5 md:mb-6">
+                            <div class="flex justify-between text-[10px] md:text-xs font-bold text-[#7a8a84] mb-1.5">
+                                <span>Budget</span>
+                                <span>$200.00</span>
+                            </div>
+                            <div class="h-1.5 md:h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                                <div id="budget-bar" class="h-full bg-gradient-to-r from-[#0ea865] to-[#2ed08a] rounded-full w-0 transition-all duration-1000 ease-out"></div>
+                            </div>
+                            <p class="text-[9px] md:text-[10px] text-[#2ed08a] mt-1.5">Healthy budget usage.</p>
+                        </div>
+
+                        <!-- Upcoming Renewals -->
+                        <div class="space-y-2 md:space-y-2.5">
+                            <h4 class="text-[11px] md:text-xs font-bold text-white mb-1">Upcoming Renewals</h4>
+                            
+                            <div class="flex items-center justify-between p-2.5 md:p-3 rounded-lg md:rounded-xl bg-white/5 border border-white/10 hover:scale-[1.02] cursor-pointer transition-transform">
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <div class="w-8 h-8 md:w-9 md:h-9 rounded-md bg-[#E50914]/10 border border-[#E50914]/20 text-[#E50914] flex items-center justify-center font-black text-xs md:text-sm">N</div>
+                                    <div>
+                                        <p class="text-xs md:text-sm font-bold text-white leading-tight">Netflix</p>
+                                        <p class="text-[9px] md:text-[10px] text-[#7a8a84] mt-0.5">Streaming</p>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <p class="text-xs md:text-sm font-black text-white leading-tight">$15.49</p>
+                                    <span class="inline-flex mt-1 px-1.5 py-0.5 rounded text-amber-500 bg-amber-500/15 text-[8px] md:text-[9px] font-bold">3d</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between p-2.5 md:p-3 rounded-lg md:rounded-xl bg-white/5 border border-white/10 hover:scale-[1.02] cursor-pointer transition-transform">
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <div class="w-8 h-8 md:w-9 md:h-9 rounded-md bg-[#0ea865]/10 border border-[#0ea865]/20 text-[#0ea865] flex items-center justify-center font-black text-xs md:text-sm">C</div>
+                                    <div>
+                                        <p class="text-xs md:text-sm font-bold text-white leading-tight">ChatGPT Plus</p>
+                                        <p class="text-[9px] md:text-[10px] text-[#7a8a84] mt-0.5">AI Services</p>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <p class="text-xs md:text-sm font-black text-white leading-tight">$20.00</p>
+                                    <span class="inline-flex mt-1 px-1.5 py-0.5 rounded text-[#0ea865] bg-[#0ea865]/15 text-[8px] md:text-[9px] font-bold">7d</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="absolute inset-0 bg-gradient-to-tr from-[#0ea865]/20 to-[#2ed08a]/10 blur-xl md:blur-3xl -z-10 rounded-full"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Bento -->
+        <section id="features" class="py-10 md:py-16 px-4 sm:px-6 lg:px-8 relative z-10 bg-[#0c1110]">
+            <div class="max-w-7xl mx-auto">
+                <div class="reveal text-center max-w-xl mx-auto mb-8 md:mb-12">
+                    <h2 class="text-xl md:text-2xl lg:text-3xl font-black tracking-tight mb-2 md:mb-3">
+                        <span data-i18n="feat_title_1">Everything you need to </span> 
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#2ed08a] to-[#0ea865]" data-i18n="feat_title_2">take control.</span>
+                    </h2>
+                    <p class="text-[#7a8a84] text-xs md:text-sm font-medium px-2" data-i18n="feat_desc">Powerful insights, automated tracking, and complete visibility into where your money goes every month.</p>
+                </div>
+
+                <!-- Bento Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5 max-w-5xl mx-auto">
+                    
+                    <!-- Big Card 1 -->
+                    <div class="reveal sm:col-span-2 rounded-xl md:rounded-2xl bg-[#1a1f1e]/60 border border-white/5 backdrop-blur-sm p-4 md:p-6 relative overflow-hidden group hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5">
+                        <div class="relative z-10">
+                            <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-[#0ea865]/10 text-[#2ed08a] flex items-center justify-center mb-3">
+                                <i data-lucide="pie-chart" class="w-4 h-4 md:w-5 md:h-5"></i>
+                            </div>
+                            <h3 class="text-sm md:text-base font-bold text-white mb-1.5 md:mb-2" data-i18n="feat_1_title">Smart Dashboard & Insights</h3>
+                            <p class="text-[#7a8a84] text-[11px] md:text-xs leading-relaxed max-w-sm" data-i18n="feat_1_desc">Visualize your spending with interactive charts. Track MoM changes, active subscriptions, and category breakdowns instantly.</p>
+                        </div>
+                        <div class="absolute right-0 bottom-0 translate-x-1/4 translate-y-1/4 w-32 h-32 md:w-48 md:h-48 opacity-20 group-hover:opacity-40 transition-opacity duration-500 pointer-events-none">
+                            <div class="w-full h-full rounded-full border-[10px] md:border-[14px] border-[#0ea865]/20 border-t-[#0ea865] border-r-[#2ed08a] rotate-45"></div>
+                        </div>
+                    </div>
+
+                    <!-- Small Card 1 -->
+                    <div class="reveal delay-100 rounded-xl md:rounded-2xl bg-[#1a1f1e]/60 border border-white/5 backdrop-blur-sm p-4 md:p-5 relative overflow-hidden transition-all duration-300 hover:-translate-y-0.5">
+                        <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center mb-3">
+                            <i data-lucide="bell-ring" class="w-4 h-4 md:w-5 md:h-5"></i>
+                        </div>
+                        <h3 class="text-sm md:text-base font-bold text-white mb-1.5 md:mb-2" data-i18n="feat_2_title">Timely Alerts</h3>
+                        <p class="text-[#7a8a84] text-[11px] md:text-xs leading-relaxed" data-i18n="feat_2_desc">Never get caught off guard by an auto-renewal or ending trial again.</p>
+                    </div>
+
+                    <!-- Small Card 2 -->
+                    <div class="reveal delay-200 rounded-xl md:rounded-2xl bg-[#1a1f1e]/60 border border-white/5 backdrop-blur-sm p-4 md:p-5 relative overflow-hidden transition-all duration-300 hover:-translate-y-0.5">
+                        <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center mb-3">
+                            <i data-lucide="globe-2" class="w-4 h-4 md:w-5 md:h-5"></i>
+                        </div>
+                        <h3 class="text-sm md:text-base font-bold text-white mb-1.5 md:mb-2" data-i18n="feat_3_title">Dual Currency & RTL</h3>
+                        <p class="text-[#7a8a84] text-[11px] md:text-xs leading-relaxed" data-i18n="feat_3_desc">Natively supports USD and IQD with manual exchange rates, plus full Arabic RTL mode.</p>
+                    </div>
+
+                    <!-- Big Card 2 -->
+                    <div class="reveal delay-300 sm:col-span-2 lg:col-span-2 rounded-xl md:rounded-2xl bg-gradient-to-br from-[#0ea865]/10 to-[#2ed08a]/5 border border-[#0ea865]/20 backdrop-blur-sm p-4 md:p-6 relative overflow-hidden flex flex-col md:flex-row items-center gap-5 md:gap-8 transition-all duration-300 hover:-translate-y-0.5">
+                        <div class="flex-1 text-center md:text-start">
+                            <div class="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-[#0ea865]/20 text-[#0ea865] flex items-center justify-center mb-3 mx-auto md:mx-0">
+                                <i data-lucide="layout-dashboard" class="w-4 h-4 md:w-5 md:h-5"></i>
+                            </div>
+                            <h3 class="text-sm md:text-base font-bold text-white mb-1.5 md:mb-2" data-i18n="feat_4_title">300+ Pre-built Services</h3>
+                            <p class="text-[#7a8a84] text-[11px] md:text-xs leading-relaxed" data-i18n="feat_4_desc">Add popular services in seconds from our extensive built-in catalog, or create customized manual entries.</p>
+                        </div>
+                        <div class="flex-1 grid grid-cols-3 gap-2 md:gap-2.5 w-full opacity-90" id="catalog-grid">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Showcase Section -->
+        <section id="how-it-works" class="py-10 md:py-16 px-4 sm:px-6 lg:px-8 border-y border-white/5 bg-[#0c1110]">
+            <div class="max-w-5xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+                    
+                    <!-- Visual Side -->
+                    <div class="reveal w-full max-w-sm mx-auto lg:max-w-full">
+                        <div class="relative rounded-xl md:rounded-2xl bg-[#1a1f1e] border border-white/10 p-2 md:p-2.5 shadow-lg overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-br from-[#0ea865]/10 to-transparent pointer-events-none"></div>
+                            <div class="flex items-center gap-1.5 md:gap-2 p-2.5 md:p-3 border-b border-white/5 mb-3 md:mb-4">
+                                <div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-red-500/80"></div>
+                                <div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-amber-500/80"></div>
+                                <div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#0ea865]/80"></div>
+                            </div>
+                            
+                            <div class="px-4 pb-5 md:px-5 md:pb-6">
+                                <h4 class="text-[10px] md:text-[11px] font-bold text-[#7a8a84] mb-4 md:mb-5 uppercase tracking-wider">6 Month Trend</h4>
+                                <div class="h-28 md:h-36 flex items-end gap-2 md:gap-2.5" id="trend-bars">
+                                    <!-- Populated via JS -->
+                                </div>
+                                <div class="flex justify-between text-[8px] md:text-[10px] font-bold text-[#7a8a84] mt-2.5 md:mt-3">
+                                    <span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Text Side -->
+                    <div class="reveal delay-100 space-y-6 md:space-y-8">
+                        <div>
+                            <h2 class="text-xl md:text-2xl lg:text-3xl font-black tracking-tight mb-3 md:mb-4" data-i18n="how_title">How PayNest Works</h2>
+                            <p class="text-[#7a8a84] text-xs md:text-sm mb-6 md:mb-8 font-medium" data-i18n="how_desc">Set up your nest in minutes and let the app handle the tracking.</p>
+                            
+                            <div class="space-y-4 md:space-y-5">
+                                <div class="flex gap-3 md:gap-4 group items-start">
+                                    <div class="flex-shrink-0 w-7 h-7 md:w-8 md:h-8 rounded-full bg-[#0ea865]/10 text-[#2ed08a] flex items-center justify-center font-bold text-[10px] md:text-xs border border-[#0ea865]/20 group-hover:bg-[#0ea865]/20 transition-colors mt-0.5">1</div>
+                                    <div>
+                                        <h4 class="text-sm md:text-base font-bold text-white mb-0.5 md:mb-1" data-i18n="how_1_title">Add Your Subscriptions</h4>
+                                        <p class="text-[11px] md:text-xs text-[#7a8a84] leading-relaxed" data-i18n="how_1_desc">Search our 300+ catalog or create custom entries with custom billing cycles.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3 md:gap-4 group items-start">
+                                    <div class="flex-shrink-0 w-7 h-7 md:w-8 md:h-8 rounded-full bg-[#0ea865]/10 text-[#2ed08a] flex items-center justify-center font-bold text-[10px] md:text-xs border border-[#0ea865]/20 group-hover:bg-[#0ea865]/20 transition-colors mt-0.5">2</div>
+                                    <div>
+                                        <h4 class="text-sm md:text-base font-bold text-white mb-0.5 md:mb-1" data-i18n="how_2_title">Set Your Budget</h4>
+                                        <p class="text-[11px] md:text-xs text-[#7a8a84] leading-relaxed" data-i18n="how_2_desc">Enable the monthly budget bar to visualize your limits and receive warnings.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3 md:gap-4 group items-start">
+                                    <div class="flex-shrink-0 w-7 h-7 md:w-8 md:h-8 rounded-full bg-[#0ea865]/10 text-[#2ed08a] flex items-center justify-center font-bold text-[10px] md:text-xs border border-[#0ea865]/20 group-hover:bg-[#0ea865]/20 transition-colors mt-0.5">3</div>
+                                    <div>
+                                        <h4 class="text-sm md:text-base font-bold text-white mb-0.5 md:mb-1" data-i18n="how_3_title">Monitor Cash Flow</h4>
+                                        <p class="text-[11px] md:text-xs text-[#7a8a84] leading-relaxed" data-i18n="how_3_desc">Review upcoming renewals via the timeline and optimize your monthly equivalent spend.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonial Section -->
+        <section class="py-10 md:py-16 px-4 sm:px-6 relative overflow-hidden bg-[#0c1110]">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[#0ea865]/5 to-transparent pointer-events-none"></div>
+            <div class="reveal max-w-3xl mx-auto text-center relative z-10 px-2">
+                <i data-lucide="shield-check" class="w-8 h-8 md:w-10 md:h-10 text-[#2ed08a] mx-auto mb-4 md:mb-5 opacity-80"></i>
+                <h2 class="text-lg md:text-2xl lg:text-3xl font-black tracking-tight mb-4 md:mb-6 leading-snug text-white" data-i18n="test_quote">
+                    "PayNest transformed how I view my money. I realized I was spending $300/mo on unused apps."
+                </h2>
+                <p class="text-[#0ea865] font-bold uppercase tracking-widest text-[9px] md:text-[10px]">— Secure Local Storage + Cloud Sync</p>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="py-10 md:py-16 px-4 sm:px-6" id="about">
+            <div class="reveal max-w-4xl mx-auto rounded-xl md:rounded-2xl bg-gradient-to-r from-[#0ea865] to-[#2ed08a] p-6 md:p-10 text-center relative overflow-hidden shadow-lg transition-transform hover:-translate-y-0.5">
+                <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvc3ZnPg==')] opacity-30 pointer-events-none"></div>
+                
+                <div class="relative z-10">
+                    <h2 class="text-xl md:text-2xl lg:text-3xl font-black text-white mb-2.5 md:mb-3" data-i18n="cta_title">Ready to organize your nest?</h2>
+                    <p class="text-[#d1fae5] text-xs md:text-sm mb-6 md:mb-8 max-w-lg mx-auto leading-relaxed px-2 font-medium" data-i18n="cta_desc">
+                        Join users who have taken back control of their financial subscriptions. Free, secure, and beautiful.
+                    </p>
+                    <a href="https://paynest-6209d.web.app" class="inline-flex items-center justify-center px-6 md:px-8 py-2.5 md:py-3 rounded-lg bg-[#0c1110] text-white font-bold text-xs md:text-sm hover:shadow-xl hover:bg-[#1a1f1e] transition-all w-full sm:w-auto" data-i18n="cta_btn">
+                        Open PayNest Dashboard
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 bg-[#0c1110] pt-8 pb-6 px-4 sm:px-6 text-center md:text-start">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-8 md:gap-10">
+            <div class="col-span-2">
+                <div class="flex items-center justify-center md:justify-start gap-2.5 mb-3 md:mb-4">
+                    <img src="iconprofile.png" alt="PayNest" class="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-gradient-to-br from-[#0ea865] to-[#2ed08a] object-cover" onerror="this.style.display='none'; document.getElementById('footer-fallback').style.display='flex';" />
+                    <div id="footer-fallback" class="hidden w-8 h-8 md:w-9 md:h-9 rounded-lg bg-gradient-to-br from-[#0ea865] to-[#2ed08a] items-center justify-center">
+                        <span class="font-bold text-sm text-white">P</span>
+                    </div>
+                    <span class="font-black text-base md:text-lg text-white">PayNest</span>
+                </div>
+                <p class="text-[#7a8a84] text-[11px] md:text-xs max-w-sm mx-auto md:mx-0 leading-relaxed font-medium" data-i18n="footer_desc">
+                    Premium subscription manager . Take control of your recurring expenses.
+                </p>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-white mb-3 md:mb-4 text-xs md:text-sm">Product</h4>
+                <ul class="space-y-2 md:space-y-2.5 text-[11px] md:text-xs text-[#7a8a84] font-medium">
+                    <li><a href="#features" class="hover:text-[#0ea865] transition-colors" data-i18n="nav_features">Features</a></li>
+                    <li><a href="index.html" class="hover:text-[#0ea865] transition-colors" data-i18n="nav_try">Try the App</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-white mb-3 md:mb-4 text-xs md:text-sm">Connect</h4>
+                <ul class="space-y-2 md:space-y-2.5 text-[11px] md:text-xs text-[#7a8a84] font-medium">
+                    <li><a href="#" class="hover:text-[#0ea865] transition-colors">GitHub</a></li>
+                    <li><a href="#" class="hover:text-[#0ea865] transition-colors">Twitter</a></li>
+                    <li><a href="#" class="hover:text-[#0ea865] transition-colors">Portfolio</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="mt-8 md:mt-10 pt-5 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-start text-[10px] md:text-[11px] text-[#7a8a84] font-medium">
+            <p class="w-full md:w-auto">&copy; <span id="year"></span> PayNest. <span data-i18n="footer_rights">All rights reserved.</span></p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5 md:gap-2 w-full md:w-auto">
+                <span class="flex items-center justify-center">
+                    <span data-i18n="footer_dev">Designed & developed by:</span>&nbsp;
+                    <a href="#" target="_blank" class="font-bold text-slate-300 hover:text-[#0ea865] transition-colors">Ahmed Alkhazali</a>
+                </span>
+                <span class="hidden sm:inline-block text-white/10">-</span>
+                <span class="flex items-center gap-1.5 mt-1 sm:mt-0 px-3 py-1 rounded-full bg-[#0ea865]/10 text-[#2ed08a] border border-[#0ea865]/20 shadow-sm">
+                    <i data-lucide="heart" class="w-3.5 h-3.5 text-[#0ea865] animate-pulse" fill="currentColor"></i>
+                    <span data-i18n="footer_free" class="font-bold">Completely free, dedicated to my parents</span>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        // 1. Initialize Icons
+        lucide.createIcons();
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // 2. Translations Data
+        const dict = {
+            en: {
+                nav_features: "Features",
+                nav_how: "How it Works",
+                nav_about: "About",
+                nav_try: "Try the App",
+                hero_badge: "v1.0 is Live • By Ahmed Alkhazali",
+                hero_title_1: "Master your ",
+                hero_title_2: "subscriptions.",
+                hero_desc: "PayNest is the premium subscription manager that tracks, organizes, and optimizes your recurring expenses and cash flow in one beautifully designed dashboard.",
+                hero_btn_start: "Open PayNest App",
+                hero_btn_explore: "Explore Features",
+                feat_title_1: "Everything you need to ",
+                feat_title_2: "take control.",
+                feat_desc: "Powerful insights, automated tracking, and complete visibility into where your money goes every month.",
+                feat_1_title: "Smart Dashboard & Insights",
+                feat_1_desc: "Visualize your spending with interactive charts. Track MoM changes, active subscriptions, and category breakdowns instantly.",
+                feat_2_title: "Timely Alerts",
+                feat_2_desc: "Never get caught off guard by an auto-renewal or ending trial again.",
+                feat_3_title: "Dual Currency & RTL",
+                feat_3_desc: "Natively supports USD and IQD with manual exchange rates, plus full Arabic RTL mode.",
+                feat_4_title: "300+ Pre-built Services",
+                feat_4_desc: "Add popular services in seconds from our extensive built-in catalog, or create customized manual entries.",
+                how_title: "How PayNest Works",
+                how_desc: "Set up your nest in minutes and let the app handle the tracking.",
+                how_1_title: "Add Your Subscriptions",
+                how_1_desc: "Search our 300+ catalog or create custom entries with custom billing cycles.",
+                how_2_title: "Set Your Budget",
+                how_2_desc: "Enable the monthly budget bar to visualize your limits and receive warnings.",
+                how_3_title: "Monitor Cash Flow",
+                how_3_desc: "Review upcoming renewals via the timeline and optimize your monthly equivalent spend.",
+                test_quote: "\"PayNest transformed how I view my money. I realized I was spending $300/mo on unused apps.\"",
+                cta_title: "Ready to organize your nest?",
+                cta_desc: "Join users who have taken back control of their financial subscriptions. Free, secure, and beautiful.",
+                cta_btn: "Open PayNest Dashboard",
+                footer_desc: "Premium subscription manager designed and developed by Ahmed Alkhazali. Take control of your recurring expenses.",
+                footer_rights: "All rights reserved.",
+                footer_dev: "Designed & developed by:",
+                footer_free: "Completely free, dedicated to my parents"
+            },
+            ar: {
+                nav_features: "المميزات",
+                nav_how: "كيف يعمل",
+                nav_about: "حول التطبيق",
+                nav_try: "تجربة التطبيق",
+                hero_badge: "الإصدار 1.0 متاح الآن • أصدار تجريبي",
+                hero_title_1: "أحكم سيطرتك على ",
+                hero_title_2: "اشتراكاتك.",
+                hero_desc: "PayNest هو مدير الاشتراكات المتميز الذي يتتبع وينظم ويحسن نفقاتك المتكررة وتدفقك النقدي في لوحة تحكم مصممة بشكل جميل.",
+                hero_btn_start: "افتح تطبيق PayNest",
+                hero_btn_explore: "استكشف المميزات",
+                feat_title_1: "كل ما تحتاجه لـ ",
+                feat_title_2: "تولي الزمام.",
+                feat_desc: "رؤى قوية، تتبع آلي، ورؤية كاملة لأين تذهب أموالك كل شهر بسهولة تامة.",
+                feat_1_title: "لوحة تحكم ذكية ورؤى",
+                feat_1_desc: "تصور نفقاتك باستخدام مخططات تفاعلية. تتبع التغييرات الشهرية، والاشتراكات النشطة، وتوزيع الفئات على الفور.",
+                feat_2_title: "تنبيهات في الوقت المناسب",
+                feat_2_desc: "لا تتفاجأ أبدًا بتجديد تلقائي أو انتهاء فترة تجريبية مرة أخرى مع إشعاراتنا الذكية.",
+                feat_3_title: "عملات مزدوجة و RTL",
+                feat_3_desc: "يدعم الدولار الأمريكي والدينار العراقي بشكل أصلي، بالإضافة إلى واجهة لغة عربية كاملة.",
+                feat_4_title: "أكثر من 300 خدمة جاهزة",
+                feat_4_desc: "أضف الخدمات الشائعة في ثوانٍ من الكتالوج المدمج لدينا، أو أنشئ إدخالات مخصصة لنفقاتك.",
+                how_title: "كيف يعمل PayNest",
+                how_desc: "قم بإعداد عشك في دقائق ودع التطبيق يتولى مهمة التتبع نيابة عنك.",
+                how_1_title: "أضف اشتراكاتك",
+                how_1_desc: "ابحث في الكتالوج الذي يضم أكثر من 300 خدمة أو قم بإنشاء إدخالاتك المخصصة.",
+                how_2_title: "حدد ميزانيتك",
+                how_2_desc: "قم بتمكين شريط الميزانية الشهري لتصور حدودك وتلقي تنبيهات عند الاقتراب منها.",
+                how_3_title: "راقب التدفق النقدي",
+                how_3_desc: "راجع التجديدات القادمة عبر الجدول الزمني الزمني وحسّن إنفاقك الشهري المعادل.",
+                test_quote: "\"غيّر PayNest نظرتي لأموالي بالكامل , أدركت أنني كنت أنفق 300 دولار شهرياً على تطبيقات لا أستخدمها.\"",
+                cta_title: "مستعد لتنظيم عشك؟",
+                cta_desc: "انضم إلى المستخدمين الذين استعادوا السيطرة على اشتراكاتهم المالية. مجاني، آمن، ومصمم ببراعة.",
+                cta_btn: "افتح لوحة تحكم PayNest",
+                footer_desc: "مدير اشتراكات متميز . تحكم في نفقاتك المتكررة.",
+                footer_rights: "جميع الحقوق محفوظة.",
+                footer_dev: "تصميم وتطوير:",
+                footer_free: "تطبيق مجاني بالكامل رحمةً لأمي وأبي"
+            }
+        };
+
+        // 3. Language Toggle Logic
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            const isRtl = currentLang === 'ar';
+            
+            // Update HTML direction and language
+            document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+            
+            // Update Font
+            document.body.style.fontFamily = isRtl ? "'Tajawal', sans-serif" : "'Outfit', sans-serif";
+
+            // Translate Elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[currentLang][key]) {
+                    el.textContent = dict[currentLang][key];
+                }
+            });
+
+            // Adjust Arrow Icon
+            const arrow = document.getElementById('hero-arrow');
+            if(arrow) {
+                arrow.setAttribute('data-lucide', isRtl ? 'arrow-left' : 'arrow-right');
+                lucide.createIcons(); // re-init to apply change
+            }
+            
+            // Fix card rotation based on direction
+            const mockup = document.getElementById('hero-mockup-card');
+            if (mockup) {
+                mockup.style.transform = isRtl ? 'rotateY(-15deg)' : 'rotateY(15deg)';
+            }
+        }
+
+        // 4. Populate Dynamic Grids (Catalog Mockup)
+        const apps = ['Netflix', 'Spotify', 'ChatGPT', 'Figma', 'Adobe', 'Prime', 'Notion', 'Slack', 'Dropbox'];
+        const catalogGrid = document.getElementById('catalog-grid');
+        apps.forEach(app => {
+            const div = document.createElement('div');
+            div.className = 'aspect-square rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[10px] md:text-[11px] font-bold text-white shadow-sm hover:bg-white/10 transition-colors cursor-default';
+            div.textContent = app[0];
+            catalogGrid.appendChild(div);
+        });
+
+        // 5. Populate Dynamic Bars (Trend Mockup)
+        const heights = [40, 60, 45, 80, 65, 95];
+        const trendBars = document.getElementById('trend-bars');
+        heights.forEach((h, i) => {
+            const wrap = document.createElement('div');
+            wrap.className = 'flex-1 bg-white/5 rounded-t w-full relative group overflow-hidden h-full';
+            
+            const bar = document.createElement('div');
+            bar.className = 'absolute bottom-0 w-full bg-gradient-to-t from-[#0ea865] to-[#2ed08a] rounded-t group-hover:opacity-80 transition-opacity bar-grow';
+            bar.style.height = '0%'; // Start at 0 for animation
+            
+            wrap.appendChild(bar);
+            trendBars.appendChild(wrap);
+
+            // Animate after short delay to simulate load
+            setTimeout(() => {
+                bar.style.height = `${h}%`;
+            }, 500 + (i * 150));
+        });
+
+        // 6. Scroll Effects (Navbar Background & Reveal Elements)
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('bg-[#0c1110]/85', 'backdrop-blur-xl', 'border-white/10', 'shadow-md');
+                navbar.classList.remove('bg-transparent', 'border-transparent');
+            } else {
+                navbar.classList.add('bg-transparent', 'border-transparent');
+                navbar.classList.remove('bg-[#0c1110]/85', 'backdrop-blur-xl', 'border-white/10', 'shadow-md');
+            }
+        });
+
+        // Intersection Observer for Reveal Animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px 0px -50px 0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // Animate budget bar when hero shows
+                    if(entry.target.querySelector('#budget-bar')) {
+                        setTimeout(() => {
+                            document.getElementById('budget-bar').style.width = '71%';
+                        }, 500);
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+    </script>
+</body>
+</html>
